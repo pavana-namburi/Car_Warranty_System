@@ -1,8 +1,13 @@
 package com.cws.carwarrantysystem.service.impl;
 
 import com.cws.carwarrantysystem.dao.WarrantyConfigurationDao;
+import com.cws.carwarrantysystem.dto.ExtendedWarrantyPlanDto;
 import com.cws.carwarrantysystem.dto.VehicleTypeDto;
+import com.cws.carwarrantysystem.dto.WarrantyTypeDto;
+import com.cws.carwarrantysystem.entity.ExtendedWarrantyPlan;
 import com.cws.carwarrantysystem.entity.VehicleType;
+import com.cws.carwarrantysystem.entity.WarrantyType;
+import com.cws.carwarrantysystem.service.WarrantyConfigurationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -10,14 +15,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class WarrantyConfigurationServiceImpl {
+public class WarrantyConfigurationServiceImpl implements WarrantyConfigurationService {
 
     @Autowired
     private WarrantyConfigurationDao warrantyConfigurationDao;
 
-    public List<VehicleTypeDto> getAllVehicles(){
+    public List<VehicleTypeDto> getAllVehicleTypes(){
 
-        List<VehicleType> vehicleTypes = warrantyConfigurationDao.getAllActiveVehicles();
+        List<VehicleType> vehicleTypes = warrantyConfigurationDao.getAllActiveVehicleTypes();
         List<VehicleTypeDto> vehicleTypeDtos = new ArrayList<>();
 
         for(VehicleType vehicleType:vehicleTypes){
@@ -35,5 +40,56 @@ public class WarrantyConfigurationServiceImpl {
         vehicleTypeDto.setName(vehicleType.getName());
 
         return vehicleTypeDto;
+    }
+
+    public List<WarrantyTypeDto> getAllWarrantyTypes(){
+
+        List<WarrantyType> warrantyTypes = warrantyConfigurationDao.getAllActiveWarrantyTypes();
+        List<WarrantyTypeDto> warrantyTypeDtos = new ArrayList<>();
+
+        for(WarrantyType warrantyType : warrantyTypes){
+            warrantyTypeDtos.add(toWarrantyTypeDto(warrantyType));
+        }
+
+        return warrantyTypeDtos;
+    }
+
+    private WarrantyTypeDto toWarrantyTypeDto(WarrantyType warrantyType){
+
+        WarrantyTypeDto warrantyTypeDto = new WarrantyTypeDto();
+
+        warrantyTypeDto.setId(warrantyType.getId());
+        warrantyTypeDto.setName(warrantyType.getName());
+        warrantyTypeDto.setPriceMultiplier(warrantyType.getPriceMultiplier());
+        warrantyTypeDto.setCoverageDescription(warrantyType.getCoverageDescription());
+
+        return warrantyTypeDto;
+    }
+
+    public List<ExtendedWarrantyPlanDto> getAllExtendedWarrantyPlans(){
+
+        List<ExtendedWarrantyPlan> extendedWarrantyPlans = warrantyConfigurationDao.getAllActiveExtendedWarrantyPlans();
+        List<ExtendedWarrantyPlanDto> extendedWarrantyPlanDtos = new ArrayList<>();
+
+        for(ExtendedWarrantyPlan extendedWarrantyPlan : extendedWarrantyPlans){
+            extendedWarrantyPlanDtos.add(toExtendedWarrantyPlanDto(extendedWarrantyPlan));
+        }
+
+        return extendedWarrantyPlanDtos;
+    }
+
+    private ExtendedWarrantyPlanDto toExtendedWarrantyPlanDto(ExtendedWarrantyPlan extendedWarrantyPlan){
+
+        ExtendedWarrantyPlanDto extendedWarrantyPlanDto = new ExtendedWarrantyPlanDto();
+
+        extendedWarrantyPlanDto.setId(extendedWarrantyPlan.getId());
+        extendedWarrantyPlanDto.setName(extendedWarrantyPlan.getName());
+        extendedWarrantyPlanDto.setEffectiveFrom(extendedWarrantyPlan.getEffectiveFrom());
+        extendedWarrantyPlanDto.setEffectiveTo(extendedWarrantyPlan.getEffectiveTo());
+        extendedWarrantyPlanDto.setWarrantyMonths(extendedWarrantyPlan.getWarrantyMonths());
+        extendedWarrantyPlanDto.setWarrantyKm(extendedWarrantyPlan.getWarrantyKm());
+        extendedWarrantyPlanDto.setBasePrice(extendedWarrantyPlan.getBasePrice());
+
+        return extendedWarrantyPlanDto;
     }
 }

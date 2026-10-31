@@ -1,10 +1,16 @@
 package com.cws.carwarrantysystem.dao;
 
+import com.cws.carwarrantysystem.entity.ExtendedWarrantyPlan;
 import com.cws.carwarrantysystem.entity.VehicleType;
+import com.cws.carwarrantysystem.entity.WarrantyType;
 
 import java.util.List;
 
 public interface WarrantyConfigurationDao {
 
-    List<VehicleType> getAllActiveVehicles();
+    List<VehicleType> getAllActiveVehicleTypes();
+
+    List<WarrantyType> getAllActiveWarrantyTypes();
+
+    List<ExtendedWarrantyPlan> getAllActiveExtendedWarrantyPlans();
 }
