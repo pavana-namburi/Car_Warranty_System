@@ -1,0 +1,50 @@
+package com.cws.carwarrantysystem.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Table(name="vehicle_details")
+@NoArgsConstructor
+@Getter
+@Setter
+@ToString
+public class VehicleDetails {
+
+    @Column(name="vehicle_id")
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name="customer_name",nullable = false)
+    private String customerName;
+
+    @Column(name="customer_mobile")
+    private String customerMobile;
+
+    @Column(name="registration_number",unique = true)
+    private String registrationNumber;
+
+    @ManyToOne
+    @JoinColumn(name="vehicle_type_id",unique = true)
+    private VehicleType vehicleType;
+
+    private String make;
+
+    private String model;
+
+    @Column(name="purchase_date",nullable = false)
+    private LocalDate purchaseDate;
+
+    @Column(name = "current_km",nullable = false)
+    private Integer currentKm = 0;
+
+    @Column(name="created_at")
+    private LocalDateTime createdAt;
+    
+}
