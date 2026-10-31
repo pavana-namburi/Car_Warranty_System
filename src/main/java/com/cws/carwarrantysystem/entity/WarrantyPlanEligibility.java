@@ -20,15 +20,15 @@ public class WarrantyPlanEligibility {
     private Integer id;
 
     @ManyToOne
-    @JoinColumn(name="vehicle_type_id",unique = true)
+    @JoinColumn(name="vehicle_type_id")
     private VehicleType vehicleType;
 
     @ManyToOne
-    @JoinColumn(name="plan_id",unique = true)
+    @JoinColumn(name="plan_id")
     private ExtendedWarrantyPlan extendedWarrantyPlan;
 
     @ManyToOne
-    @JoinColumn(name="warranty_type_id",unique = true)
+    @JoinColumn(name="warranty_type_id")
     private WarrantyType warrantyType;
 
     @Column(name="is_active")

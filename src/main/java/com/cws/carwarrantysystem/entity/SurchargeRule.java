@@ -1,5 +1,6 @@
 package com.cws.carwarrantysystem.entity;
 
+import com.cws.carwarrantysystem.enums.RuleType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,7 +14,8 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @ToString
-public class SurchargeRules {
+@Entity
+public class SurchargeRule {
 
     @Column(name="surcharge_rule_id")
     @Id
@@ -21,14 +23,15 @@ public class SurchargeRules {
     private Integer id;
 
     @ManyToOne
-    @JoinColumn(name="vehicle_type_id",unique = true)
+    @JoinColumn(name="vehicle_type_id")
     private VehicleType vehicleType;
 
     @Column(name="rule_name",nullable = false)
     private String ruleName;
 
     @Column(name="rule_type",nullable = false)
-    private String ruleType;
+    @Enumerated(value = EnumType.STRING)
+    private RuleType ruleType;
 
     @Column(name="min_vehicle_months")
     private Integer minVehicleMonths;

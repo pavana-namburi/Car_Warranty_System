@@ -1,10 +1,20 @@
 package com.cws.carwarrantysystem.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
 import java.time.LocalDate;
 
 
-
+@Table(name="vehicle_basic_warranties")
+@NoArgsConstructor
+@Getter
+@Setter
+@ToString
+@Entity
 public class VehicleBasicWarranty {
 
     @Id
@@ -16,7 +26,7 @@ public class VehicleBasicWarranty {
     @JoinColumn(name="vehicle_id")
     private VehicleDetails vehicleDetails;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name="basic_warranty_id")
     private BasicWarranty basicWarranty;
 

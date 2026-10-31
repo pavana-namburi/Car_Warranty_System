@@ -13,7 +13,8 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @ToString
-public class WarrantyCertificates {
+@Entity
+public class WarrantyCertificate {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,7 +23,7 @@ public class WarrantyCertificates {
 
     @OneToOne
     @JoinColumn(name="warranty_purchase_id",unique = true)
-    private WarrantyPurchases warrantyPurchases;
+    private WarrantyPurchase warrantyPurchase;
 
     @Column(name="certificate_number",unique = true,nullable = false)
     private String certificateNumber;

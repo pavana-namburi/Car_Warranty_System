@@ -8,12 +8,14 @@ import lombok.ToString;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Table(name="vehicle_details")
 @NoArgsConstructor
 @Getter
 @Setter
 @ToString
+@Entity
 public class VehicleDetails {
 
     @Column(name="vehicle_id")
@@ -31,7 +33,7 @@ public class VehicleDetails {
     private String registrationNumber;
 
     @ManyToOne
-    @JoinColumn(name="vehicle_type_id",unique = true)
+    @JoinColumn(name="vehicle_type_id")
     private VehicleType vehicleType;
 
     private String make;
@@ -46,5 +48,10 @@ public class VehicleDetails {
 
     @Column(name="created_at")
     private LocalDateTime createdAt;
-    
+
+    @OneToOne(mappedBy = "vehicleDetails")
+    private VehicleBasicWarranty vehicleBasicWarranty;
+
+    @OneToMany(mappedBy = "vehicleDetails")
+    private List<WarrantyPurchase> warrantyPurchases;
 }

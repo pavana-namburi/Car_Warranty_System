@@ -14,22 +14,23 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @ToString
-public class WarrantyPurchases {
+@Entity
+public class WarrantyPurchase {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="warranty_purchase_id")
-    private Integer id;
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name="vehicle_id")
     private VehicleDetails vehicleDetails;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name="plan_id")
     private ExtendedWarrantyPlan extendedWarrantyPlan;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name="warranty_type_id")
     private WarrantyType warrantyType;
 
@@ -47,4 +48,13 @@ public class WarrantyPurchases {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "status")
+    private String status = "ACTIVE";
+
+    @OneToOne(mappedBy = "warrantyPurchase")
+    private WarrantyPurchasePricing warrantyPurchasePricing;
+
+    @OneToOne(mappedBy = "warrantyPurchase")
+    private WarrantyCertificate warrantyCertificate;
 }

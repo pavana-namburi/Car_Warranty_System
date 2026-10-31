@@ -11,6 +11,7 @@ import lombok.ToString;
 @Getter
 @Setter
 @ToString
+@Entity
 public class WarrantyPurchasePricing {
 
     @Id
@@ -20,7 +21,7 @@ public class WarrantyPurchasePricing {
 
     @OneToOne
     @JoinColumn(name="warranty_purchase_id",unique = true)
-    private WarrantyPurchases warrantyPurchases;
+    private WarrantyPurchase warrantyPurchase;
 
     @Column(name="base_price",nullable = false)
     private double basePrice;
@@ -31,9 +32,9 @@ public class WarrantyPurchasePricing {
     @Column(name="coverage_price",nullable = false)
     private double coveragePrice;
 
-    @OneToOne
-    @JoinColumn(name="coverage_price")
-    private SurchargeRules surchargeRules;
+    @ManyToOne
+    @JoinColumn(name="surcharge_rule_id")
+    private SurchargeRule surchargeRule;
 
     @Column(name="surcharge_percentage")
     private double surchargePercentage = 0;
