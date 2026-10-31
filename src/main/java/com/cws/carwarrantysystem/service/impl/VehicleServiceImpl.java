@@ -1,10 +1,165 @@
 package com.cws.carwarrantysystem.service.impl;
 
+import com.cws.carwarrantysystem.dao.VehicleDao;
+import com.cws.carwarrantysystem.dao.WarrantyConfigurationDao;
+import com.cws.carwarrantysystem.dto.VehicleBasicWarrantyDto;
+import com.cws.carwarrantysystem.dto.request.VehicleDetailsRequest;
+import com.cws.carwarrantysystem.dto.response.VehicleDetailsResponse;
+import com.cws.carwarrantysystem.entity.BasicWarranty;
+import com.cws.carwarrantysystem.entity.VehicleBasicWarranty;
+import com.cws.carwarrantysystem.entity.VehicleDetails;
+import com.cws.carwarrantysystem.entity.VehicleType;
 import com.cws.carwarrantysystem.service.VehicleService;
+import com.cws.carwarrantysystem.service.WarrantyConfigurationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 
 @Service
 public class VehicleServiceImpl implements VehicleService {
+
+    @Autowired
+    private VehicleDao vehicleDao;
+
+    @Autowired
+    private WarrantyConfigurationDao warrantyConfigurationDao;
+
+    @Autowired
+    private WarrantyConfigurationService warrantyConfigurationService;
+
+    @Transactional
+    public VehicleDetailsResponse addVehicleDetails(VehicleDetailsRequest vehicleDetailsRequest){
+
+        Integer vehicleTypeId = vehicleDetailsRequest.getVehicleTypeId();
+        VehicleType vehicleType = warrantyConfigurationDao.findVehicleTypeById(vehicleTypeId);
+
+        if(vehicleType == null)
+            throw new IllegalArgumentException("Enter valid vehicle type id!!");
+
+        if(!vehicleType.getIsActive())
+            throw new IllegalArgumentException("vehicle type is currently in active!");
+
+        if(vehicleDetailsRequest.getPurchaseDate().isAfter(LocalDate.now()))
+            throw new IllegalArgumentException("purchase date cannot be after today!");
+
+        if(vehicleDetailsRequest.getCurrentKm()<0)
+            throw new IllegalArgumentException("current km cannot be less than 0");
+
+        String registrationNumber =
+                vehicleDetailsRequest.getRegistrationNumber();
+
+        if (registrationNumber != null &&
+                !registrationNumber.isBlank()) {
+
+            registrationNumber = registrationNumber.trim();
+
+            if (vehicleDao.vehicleDetailsExistByRegNum(registrationNumber)) {
+                throw new IllegalStateException(
+                        "Vehicle with this registration number already exists"
+                );
+            }
+
+        }
+
+        VehicleDetails vehicleDetails = toVehicleDetails(vehicleDetailsRequest);
+
+        vehicleDetails.setRegistrationNumber(registrationNumber);
+        vehicleDetails.setVehicleType(vehicleType);
+
+        VehicleDetails savedVehicle = vehicleDao.saveVehicleDetails(vehicleDetails);
+
+        if(vehicleType.getName().equalsIgnoreCase("new")){
+
+            VehicleBasicWarranty basicWarranty =
+                    getVehicleBasicWarranty(savedVehicle);
+
+            vehicleDao.saveVehicleBasicWarranty(basicWarranty);
+
+            savedVehicle.setVehicleBasicWarranty(basicWarranty);
+        }
+
+        return toVehicleDetailsResponse(savedVehicle);
+    }
+
+    private VehicleDetails toVehicleDetails(VehicleDetailsRequest vehicleDetailsRequest){
+
+        VehicleDetails vehicleDetails = new VehicleDetails();
+
+        vehicleDetails.setCustomerName(vehicleDetailsRequest.getCustomerName());
+        vehicleDetails.setCustomerMobile(vehicleDetailsRequest.getCustomerMobile());
+        vehicleDetails.setCurrentKm(vehicleDetailsRequest.getCurrentKm());
+        vehicleDetails.setMake(vehicleDetailsRequest.getMake());
+        vehicleDetails.setModel(vehicleDetailsRequest.getModel());
+        vehicleDetails.setRegistrationNumber(vehicleDetailsRequest.getRegistrationNumber());
+        vehicleDetails.setPurchaseDate(vehicleDetailsRequest.getPurchaseDate());
+        vehicleDetails.setCreatedAt(LocalDateTime.now());
+
+        return vehicleDetails;
+    }
+
+    private VehicleBasicWarranty getVehicleBasicWarranty(VehicleDetails vehicleDetails){
+
+        VehicleBasicWarranty vehicleBasicWarranty = new VehicleBasicWarranty();
+
+        BasicWarranty basicWarranty = warrantyConfigurationDao.getBasicWarrantyById(1);
+
+        vehicleBasicWarranty.setBasicWarranty(basicWarranty);
+        vehicleBasicWarranty.setStatus("Active");
+        vehicleBasicWarranty.setStartDate(vehicleDetails.getPurchaseDate());
+        vehicleBasicWarranty.setExpiryKm(basicWarranty.getWarrantyKm());
+        vehicleBasicWarranty.setExpiryDate(
+                vehicleDetails.getPurchaseDate()
+                        .plusMonths(basicWarranty.getWarrantyMonths())
+        );
+        vehicleBasicWarranty.setVehicleDetails(vehicleDetails);
+
+        return vehicleBasicWarranty;
+    }
+
+    private VehicleDetailsResponse toVehicleDetailsResponse(VehicleDetails vehicleDetails){
+
+        VehicleDetailsResponse vehicleDetailsResponse = new VehicleDetailsResponse();
+
+        vehicleDetailsResponse.setId(vehicleDetails.getId());
+        vehicleDetailsResponse.setCustomerName(vehicleDetails.getCustomerName());
+        vehicleDetailsResponse.setCustomerMobile(vehicleDetails.getCustomerMobile());
+        vehicleDetailsResponse.setMake(vehicleDetails.getMake());
+        vehicleDetailsResponse.setModel(vehicleDetails.getModel());
+        vehicleDetailsResponse.setCreatedAt(vehicleDetails.getCreatedAt());
+        vehicleDetailsResponse.setCurrentKm(vehicleDetails.getCurrentKm());
+        vehicleDetailsResponse.setRegistrationNumber(vehicleDetails.getRegistrationNumber());
+        vehicleDetailsResponse.setPurchaseDate(vehicleDetails.getPurchaseDate());
+        vehicleDetailsResponse.setVehicleTypeDto(warrantyConfigurationService.toVehicleTypeDto(vehicleDetails.getVehicleType()));
+        if (vehicleDetails.getVehicleBasicWarranty() != null) {
+            vehicleDetailsResponse.setVehicleBasicWarrantyDto(
+                    toVehicleBasicWarrantyDto(
+                            vehicleDetails.getVehicleBasicWarranty()
+                    )
+            );
+
+        } else
+            vehicleDetailsResponse.setVehicleBasicWarrantyDto(null);
+
+        return vehicleDetailsResponse;
+    }
+
+    private VehicleBasicWarrantyDto toVehicleBasicWarrantyDto(VehicleBasicWarranty vehicleBasicWarranty){
+
+        VehicleBasicWarrantyDto vehicleBasicWarrantyDto = new VehicleBasicWarrantyDto();
+
+        vehicleBasicWarrantyDto.setId(vehicleBasicWarranty.getId());
+        vehicleBasicWarrantyDto.setExpiryDate(vehicleBasicWarranty.getExpiryDate());
+        vehicleBasicWarrantyDto.setStatus(vehicleBasicWarranty.getStatus());
+        vehicleBasicWarrantyDto.setExpiryKm(vehicleBasicWarranty.getExpiryKm());
+        vehicleBasicWarrantyDto.setExpiryReason(vehicleBasicWarranty.getExpiryReason());
+        vehicleBasicWarrantyDto.setActualExpiryDate(vehicleBasicWarranty.getActualExpiryDate());
+        vehicleBasicWarrantyDto.setStartDate(vehicleBasicWarranty.getStartDate());
+
+        return vehicleBasicWarrantyDto;
+    }
 
 }

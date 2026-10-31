@@ -1,6 +1,7 @@
 package com.cws.carwarrantysystem.dao.impl;
 
 import com.cws.carwarrantysystem.dao.WarrantyConfigurationDao;
+import com.cws.carwarrantysystem.entity.BasicWarranty;
 import com.cws.carwarrantysystem.entity.ExtendedWarrantyPlan;
 import com.cws.carwarrantysystem.entity.VehicleType;
 import com.cws.carwarrantysystem.entity.WarrantyType;
@@ -42,5 +43,15 @@ public class WarrantyConfigurationDaoImpl implements WarrantyConfigurationDao {
                 "SELECT e FROM ExtendedWarrantyPlan e WHERE e.isActive = true", ExtendedWarrantyPlan.class);
 
         return query.getResultList();
+    }
+
+    @Override
+    public VehicleType findVehicleTypeById(Integer id){
+        return entityManager.find(VehicleType.class , id);
+    }
+
+    @Override
+    public BasicWarranty getBasicWarrantyById(Integer id){
+        return entityManager.find(BasicWarranty.class ,id);
     }
 }

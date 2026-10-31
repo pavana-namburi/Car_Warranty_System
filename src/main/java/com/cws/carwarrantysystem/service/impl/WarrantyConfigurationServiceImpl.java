@@ -32,7 +32,7 @@ public class WarrantyConfigurationServiceImpl implements WarrantyConfigurationSe
         return vehicleTypeDtos;
     }
 
-    private VehicleTypeDto toVehicleTypeDto(VehicleType vehicleType){
+    public VehicleTypeDto toVehicleTypeDto(VehicleType vehicleType){
 
         VehicleTypeDto vehicleTypeDto=new VehicleTypeDto();
 
@@ -92,4 +92,5 @@ public class WarrantyConfigurationServiceImpl implements WarrantyConfigurationSe
 
         return extendedWarrantyPlanDto;
     }
+
 }
