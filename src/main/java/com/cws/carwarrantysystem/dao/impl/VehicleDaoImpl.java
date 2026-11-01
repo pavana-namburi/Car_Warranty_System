@@ -44,7 +44,7 @@ public class VehicleDaoImpl implements VehicleDao {
 
     @Override
     @Transactional
-    public VehicleDetails getVehicleDetailsById(Integer id){
+    public VehicleDetails getVehicleDetailsById(Long id){
         return entityManager.find(VehicleDetails.class , id);
     }
 

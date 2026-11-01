@@ -43,7 +43,7 @@ public class VehicleBasicWarranty {
     private LocalDate actualExpiryDate;
 
     @Column(name="expiry_reason")
-    private String expiryReason;
+    private String expiryReason = "Which_Ever_First";
 
     private String status= "Active";
 }

@@ -2,9 +2,6 @@ package com.cws.carwarrantysystem.dto.response;
 
 import com.cws.carwarrantysystem.dto.VehicleBasicWarrantyDto;
 import com.cws.carwarrantysystem.dto.VehicleTypeDto;
-import com.cws.carwarrantysystem.entity.VehicleBasicWarranty;
-import com.cws.carwarrantysystem.entity.WarrantyPurchase;
-import jakarta.persistence.OneToMany;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -12,7 +9,6 @@ import lombok.ToString;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @NoArgsConstructor
 @Getter

@@ -1,6 +1,8 @@
 package com.cws.carwarrantysystem.controller;
 
+import com.cws.carwarrantysystem.dto.VehicleBasicWarrantyDto;
 import com.cws.carwarrantysystem.dto.request.VehicleDetailsRequest;
+import com.cws.carwarrantysystem.dto.response.BasicWarrantyStatusResponse;
 import com.cws.carwarrantysystem.dto.response.VehicleDetailsResponse;
 import com.cws.carwarrantysystem.service.VehicleService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,12 +29,12 @@ public class VehicleController {
 
         VehicleDetailsResponse vehicleDetailsResponse =  vehicleService.addVehicleDetails(vehicleDetailsRequest);
 
-        return new ResponseEntity<>(vehicleDetailsResponse,HttpStatus.OK);
+        return new ResponseEntity<>(vehicleDetailsResponse,HttpStatus.CREATED);
 
     }
 
     @GetMapping("/getvehicledetails/{id}")
-    public ResponseEntity<Object> getVehicleDetails(@PathVariable Integer id){
+    public ResponseEntity<Object> getVehicleDetails(@PathVariable Long id){
 
         if(id==null)
             return new ResponseEntity<>("id cannot be null!!", HttpStatus.BAD_REQUEST);
@@ -46,7 +48,7 @@ public class VehicleController {
     }
 
     @PatchMapping("/updateodometerreading/{id}/{reading}")
-    public ResponseEntity<Object> updateOdometerReading(@PathVariable Integer id , @PathVariable Integer reading){
+    public ResponseEntity<Object> updateOdometerReading(@PathVariable Long id , @PathVariable Integer reading){
 
         if(id == null || reading == null || id<0 || reading<0)
             return new ResponseEntity<>("id and reading cannot be null or less than 0!! ",HttpStatus.BAD_REQUEST);
@@ -55,4 +57,35 @@ public class VehicleController {
 
         return new ResponseEntity<>(vehicleDetailsResponse , HttpStatus.CREATED);
     }
+
+    @GetMapping("/getbasicwarranty/{id}")
+    public ResponseEntity<Object> getVehicleBasicWarranty(@PathVariable Long id){
+
+        if(id==null || id<=0)
+            return new ResponseEntity<>("vehicle id cannot be null or invalid value!!",HttpStatus.BAD_REQUEST);
+
+        VehicleBasicWarrantyDto vehicleBasicWarrantyDto = vehicleService.getVehicleBasicWarranty(id);
+
+        if(vehicleBasicWarrantyDto == null)
+            return new ResponseEntity<>(
+                    "there is no Basic Warranty record for this vehicle as it is used vehicle!!",
+                    HttpStatus.NOT_FOUND);
+
+        return new ResponseEntity<>(vehicleBasicWarrantyDto , HttpStatus.OK);
+    }
+
+    @GetMapping("/getbasicwarrantystatus/{id}")
+    public ResponseEntity<Object> getBasicWarrantyStatus(@PathVariable Long id){
+
+        if(id==null || id<=0)
+            return new ResponseEntity<>("vehicle id cannot be null!! or invalid value ",HttpStatus.BAD_REQUEST);
+
+        BasicWarrantyStatusResponse basicWarrantyStatusResponse = vehicleService.getBasicWarrantyStatus(id);
+
+        if(basicWarrantyStatusResponse == null)
+            return new ResponseEntity<>("no basic warranty found! it is used car!!",HttpStatus.NOT_FOUND);
+
+        return new ResponseEntity<>(basicWarrantyStatusResponse , HttpStatus.OK);
+    }
+
 }

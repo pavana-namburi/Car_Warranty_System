@@ -11,5 +11,5 @@ public interface VehicleDao {
 
     VehicleBasicWarranty saveVehicleBasicWarranty(VehicleBasicWarranty vehicleBasicWarranty);
 
-    VehicleDetails getVehicleDetailsById(Integer id);
+    VehicleDetails getVehicleDetailsById(Long id);
 }

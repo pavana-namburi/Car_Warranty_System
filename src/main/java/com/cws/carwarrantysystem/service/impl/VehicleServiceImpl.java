@@ -4,6 +4,7 @@ import com.cws.carwarrantysystem.dao.VehicleDao;
 import com.cws.carwarrantysystem.dao.WarrantyConfigurationDao;
 import com.cws.carwarrantysystem.dto.VehicleBasicWarrantyDto;
 import com.cws.carwarrantysystem.dto.request.VehicleDetailsRequest;
+import com.cws.carwarrantysystem.dto.response.BasicWarrantyStatusResponse;
 import com.cws.carwarrantysystem.dto.response.VehicleDetailsResponse;
 import com.cws.carwarrantysystem.entity.BasicWarranty;
 import com.cws.carwarrantysystem.entity.VehicleBasicWarranty;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 
 @Service
@@ -33,21 +35,21 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Transactional
     @Override
-    public VehicleDetailsResponse addVehicleDetails(VehicleDetailsRequest vehicleDetailsRequest){
+    public VehicleDetailsResponse addVehicleDetails(VehicleDetailsRequest vehicleDetailsRequest) {
 
         Integer vehicleTypeId = vehicleDetailsRequest.getVehicleTypeId();
         VehicleType vehicleType = warrantyConfigurationDao.findVehicleTypeById(vehicleTypeId);
 
-        if(vehicleType == null)
+        if (vehicleType == null)
             throw new IllegalArgumentException("Enter valid vehicle type id!!");
 
-        if(!vehicleType.getIsActive())
+        if (!vehicleType.getIsActive())
             throw new IllegalArgumentException("vehicle type is currently in active!");
 
-        if(vehicleDetailsRequest.getPurchaseDate().isAfter(LocalDate.now()))
+        if (vehicleDetailsRequest.getPurchaseDate().isAfter(LocalDate.now()))
             throw new IllegalArgumentException("purchase date cannot be after today!");
 
-        if(vehicleDetailsRequest.getCurrentKm()<0)
+        if (vehicleDetailsRequest.getCurrentKm() < 0)
             throw new IllegalArgumentException("current km cannot be less than 0");
 
         String registrationNumber =
@@ -59,7 +61,7 @@ public class VehicleServiceImpl implements VehicleService {
 
             if (vehicleDao.vehicleDetailsExistByRegNum(registrationNumber)) {
 
-                throw new IllegalStateException( "Vehicle with this registration number already exists !!");
+                throw new IllegalStateException("Vehicle with this registration number already exists !!");
             }
 
         }
@@ -71,7 +73,7 @@ public class VehicleServiceImpl implements VehicleService {
 
         VehicleDetails savedVehicle = vehicleDao.saveVehicleDetails(vehicleDetails);
 
-        if(vehicleType.getName().equalsIgnoreCase("new")){
+        if (vehicleType.getName().equalsIgnoreCase("new")) {
 
             VehicleBasicWarranty basicWarranty =
                     getVehicleBasicWarranty(savedVehicle);
@@ -84,7 +86,7 @@ public class VehicleServiceImpl implements VehicleService {
         return toVehicleDetailsResponse(savedVehicle);
     }
 
-    private VehicleDetails toVehicleDetails(VehicleDetailsRequest vehicleDetailsRequest){
+    private VehicleDetails toVehicleDetails(VehicleDetailsRequest vehicleDetailsRequest) {
 
         VehicleDetails vehicleDetails = new VehicleDetails();
 
@@ -100,7 +102,7 @@ public class VehicleServiceImpl implements VehicleService {
         return vehicleDetails;
     }
 
-    private VehicleBasicWarranty getVehicleBasicWarranty(VehicleDetails vehicleDetails){
+    private VehicleBasicWarranty getVehicleBasicWarranty(VehicleDetails vehicleDetails) {
 
         VehicleBasicWarranty vehicleBasicWarranty = new VehicleBasicWarranty();
 
@@ -119,7 +121,7 @@ public class VehicleServiceImpl implements VehicleService {
         return vehicleBasicWarranty;
     }
 
-    private VehicleDetailsResponse toVehicleDetailsResponse(VehicleDetails vehicleDetails){
+    private VehicleDetailsResponse toVehicleDetailsResponse(VehicleDetails vehicleDetails) {
 
         VehicleDetailsResponse vehicleDetailsResponse = new VehicleDetailsResponse();
 
@@ -146,7 +148,7 @@ public class VehicleServiceImpl implements VehicleService {
         return vehicleDetailsResponse;
     }
 
-    private VehicleBasicWarrantyDto toVehicleBasicWarrantyDto(VehicleBasicWarranty vehicleBasicWarranty){
+    private VehicleBasicWarrantyDto toVehicleBasicWarrantyDto(VehicleBasicWarranty vehicleBasicWarranty) {
 
         VehicleBasicWarrantyDto vehicleBasicWarrantyDto = new VehicleBasicWarrantyDto();
 
@@ -163,11 +165,11 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
-    public VehicleDetailsResponse getVehicleDetailsById(Integer id){
+    public VehicleDetailsResponse getVehicleDetailsById(Long id) {
 
         VehicleDetails vehicleDetails = vehicleDao.getVehicleDetailsById(id);
 
-        if(vehicleDetails == null)
+        if (vehicleDetails == null)
             return null;
 
         return toVehicleDetailsResponse(vehicleDetails);
@@ -175,30 +177,29 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
-    public VehicleDetailsResponse updateOdometerReading(Integer id,Integer reading){
+    public VehicleDetailsResponse updateOdometerReading(Long id, Integer reading) {
 
         VehicleDetails vehicleDetails = vehicleDao.getVehicleDetailsById(id);
 
-        if(vehicleDetails == null)
+        if (vehicleDetails == null)
             throw new RuntimeException("Vehicle details with this id not found!!");
 
-        if(reading <= vehicleDetails.getCurrentKm())
+        if (reading <= vehicleDetails.getCurrentKm())
             throw new IllegalArgumentException("new reading cannot be less than or equal to old reading!!");
 
         vehicleDetails.setCurrentKm(reading);
 
-        if(vehicleDetails.getVehicleType().getId()==1 &&
+        if (vehicleDetails.getVehicleType().getId() == 1 &&
                 vehicleDetails.getVehicleBasicWarranty().getStatus().equalsIgnoreCase("active")) {
 
             VehicleBasicWarranty vehicleBasicWarranty = vehicleDetails.getVehicleBasicWarranty();
 
-            if(!vehicleBasicWarranty.getExpiryDate().isAfter(LocalDate.now())){
+            if (!vehicleBasicWarranty.getExpiryDate().isAfter(LocalDate.now())) {
 
                 vehicleBasicWarranty.setStatus("Expired");
                 vehicleBasicWarranty.setActualExpiryDate(vehicleBasicWarranty.getExpiryDate());
                 vehicleBasicWarranty.setExpiryReason("Basic warranty months completed!!");
-            }
-            else if(vehicleBasicWarranty.getExpiryKm()<=vehicleDetails.getCurrentKm()){
+            } else if (vehicleBasicWarranty.getExpiryKm() <= vehicleDetails.getCurrentKm()) {
 
                 vehicleBasicWarranty.setStatus("Expired");
                 vehicleBasicWarranty.setActualExpiryDate(LocalDate.now());
@@ -207,6 +208,73 @@ public class VehicleServiceImpl implements VehicleService {
         }
 
         return toVehicleDetailsResponse(vehicleDetails);
+    }
+
+    @Override
+    @Transactional
+    public VehicleBasicWarrantyDto getVehicleBasicWarranty(Long id) {
+
+        VehicleDetails vehicleDetails = vehicleDao.getVehicleDetailsById(id);
+
+        if (vehicleDetails == null)
+            throw new IllegalArgumentException("no vehicle with this id!! cant get basic warranty details!");
+
+        VehicleBasicWarranty vehicleBasicWarranty = vehicleDetails.getVehicleBasicWarranty();
+
+        if (vehicleBasicWarranty == null)
+            return null;
+
+        return toVehicleBasicWarrantyDto(vehicleBasicWarranty);
+    }
+
+    @Override
+    @Transactional
+    public BasicWarrantyStatusResponse getBasicWarrantyStatus(Long id) {
+
+        VehicleDetails vehicleDetails = vehicleDao.getVehicleDetailsById(id);
+
+        if (vehicleDetails == null)
+            throw new IllegalArgumentException("no vehicle with this id!! cant get basic warranty details!");
+
+        VehicleBasicWarranty vehicleBasicWarranty = vehicleDetails.getVehicleBasicWarranty();
+
+        if (vehicleBasicWarranty == null)
+            return null;
+
+        return toBasicWarrantyStatusResponse(vehicleBasicWarranty , vehicleDetails);
+    }
+
+    private BasicWarrantyStatusResponse toBasicWarrantyStatusResponse(VehicleBasicWarranty vehicleBasicWarranty ,
+                                                                      VehicleDetails vehicleDetails){
+
+        BasicWarrantyStatusResponse response = new BasicWarrantyStatusResponse();
+
+        LocalDate today = LocalDate.now();
+
+        if ("Active".equalsIgnoreCase(vehicleBasicWarranty.getStatus())
+                && !today.isBefore(vehicleBasicWarranty.getExpiryDate())) {
+
+            response.setBasicWarrantyStatus("Expired");
+            response.setExpiryRule("Expired as warranty period completed!");
+
+        } else {
+
+            response.setBasicWarrantyStatus(vehicleBasicWarranty.getStatus());
+            response.setExpiryRule(vehicleBasicWarranty.getExpiryReason());
+        }
+
+        response.setVehicleId(vehicleDetails.getId());
+
+        Long monthsBetween = ChronoUnit.MONTHS.between(vehicleBasicWarranty.getStartDate(), LocalDate.now());
+        response.setVehicleAgeMonths(monthsBetween);
+
+        response.setCurrentKm(vehicleDetails.getCurrentKm());
+        response.setRemainingKm(Math.max(0, vehicleBasicWarranty.getExpiryKm() - vehicleDetails.getCurrentKm()));
+
+        long remainingMonths = ChronoUnit.MONTHS.between(LocalDate.now(), vehicleBasicWarranty.getExpiryDate());
+        response.setRemainingMonths(Math.max(0, remainingMonths));
+
+        return response;
     }
 
 }
