@@ -6,10 +6,7 @@ import com.cws.carwarrantysystem.service.VehicleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/vehicle")
@@ -18,7 +15,7 @@ public class VehicleController {
     @Autowired
     private VehicleService vehicleService;
 
-    @PostMapping("/addVehicleDetails")
+    @PostMapping("/addvehicledetails")
     public ResponseEntity<Object> addVehicleDetails(@RequestBody VehicleDetailsRequest vehicleDetailsRequest){
 
         if(vehicleDetailsRequest.getCustomerName() == null ||
@@ -34,4 +31,28 @@ public class VehicleController {
 
     }
 
+    @GetMapping("/getvehicledetails/{id}")
+    public ResponseEntity<Object> getVehicleDetails(@PathVariable Integer id){
+
+        if(id==null)
+            return new ResponseEntity<>("id cannot be null!!", HttpStatus.BAD_REQUEST);
+
+        VehicleDetailsResponse vehicleDetailsResponse = vehicleService.getVehicleDetailsById(id);
+
+        if(vehicleDetailsResponse == null)
+            return new ResponseEntity<>("No vehicle details with this id found!",HttpStatus.NOT_FOUND);
+
+        return new ResponseEntity<>(vehicleDetailsResponse,HttpStatus.OK);
+    }
+
+    @PatchMapping("/updateodometerreading/{id}/{reading}")
+    public ResponseEntity<Object> updateOdometerReading(@PathVariable Integer id , @PathVariable Integer reading){
+
+        if(id == null || reading == null || id<0 || reading<0)
+            return new ResponseEntity<>("id and reading cannot be null or less than 0!! ",HttpStatus.BAD_REQUEST);
+
+        VehicleDetailsResponse vehicleDetailsResponse = vehicleService.updateOdometerReading(id,reading);
+
+        return new ResponseEntity<>(vehicleDetailsResponse , HttpStatus.CREATED);
+    }
 }

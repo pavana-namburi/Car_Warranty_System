@@ -49,9 +49,9 @@ public class VehicleDetails {
     @Column(name="created_at")
     private LocalDateTime createdAt;
 
-    @OneToOne(mappedBy = "vehicleDetails")
+    @OneToOne(mappedBy = "vehicleDetails",cascade = CascadeType.ALL)
     private VehicleBasicWarranty vehicleBasicWarranty;
 
-    @OneToMany(mappedBy = "vehicleDetails")
+    @OneToMany(mappedBy = "vehicleDetails",cascade = CascadeType.ALL)
     private List<WarrantyPurchase> warrantyPurchases;
 }

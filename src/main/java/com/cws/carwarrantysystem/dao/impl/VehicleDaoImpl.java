@@ -42,4 +42,10 @@ public class VehicleDaoImpl implements VehicleDao {
         return vehicleBasicWarranty;
     }
 
+    @Override
+    @Transactional
+    public VehicleDetails getVehicleDetailsById(Integer id){
+        return entityManager.find(VehicleDetails.class , id);
+    }
+
 }
