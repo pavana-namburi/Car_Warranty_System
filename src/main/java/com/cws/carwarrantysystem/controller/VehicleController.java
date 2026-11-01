@@ -1,5 +1,6 @@
 package com.cws.carwarrantysystem.controller;
 
+import com.cws.carwarrantysystem.dto.EligibleWarrantiesDto;
 import com.cws.carwarrantysystem.dto.VehicleBasicWarrantyDto;
 import com.cws.carwarrantysystem.dto.request.VehicleDetailsRequest;
 import com.cws.carwarrantysystem.dto.response.BasicWarrantyStatusResponse;
@@ -88,4 +89,14 @@ public class VehicleController {
         return new ResponseEntity<>(basicWarrantyStatusResponse , HttpStatus.OK);
     }
 
+    @GetMapping("/extended-warranties/plans/{vehicleId}")
+    public ResponseEntity<Object> getEligibleWarrantiesById(@PathVariable Long vehicleId){
+
+        if(vehicleId==null || vehicleId<=0)
+            return new ResponseEntity<>("vehicle id cannot be null!! or invalid value ",HttpStatus.BAD_REQUEST);
+
+        EligibleWarrantiesDto warrantiesDto = vehicleService.getEligibleWarrantiesById(vehicleId);
+
+        return new ResponseEntity<>(warrantiesDto,HttpStatus.OK);
+    }
 }

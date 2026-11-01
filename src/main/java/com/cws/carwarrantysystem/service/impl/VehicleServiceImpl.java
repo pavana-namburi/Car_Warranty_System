@@ -2,7 +2,9 @@ package com.cws.carwarrantysystem.service.impl;
 
 import com.cws.carwarrantysystem.dao.VehicleDao;
 import com.cws.carwarrantysystem.dao.WarrantyConfigurationDao;
+import com.cws.carwarrantysystem.dto.EligibleWarrantiesDto;
 import com.cws.carwarrantysystem.dto.VehicleBasicWarrantyDto;
+import com.cws.carwarrantysystem.dto.WarrantyTypeDto;
 import com.cws.carwarrantysystem.dto.request.VehicleDetailsRequest;
 import com.cws.carwarrantysystem.dto.response.BasicWarrantyStatusResponse;
 import com.cws.carwarrantysystem.dto.response.VehicleDetailsResponse;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 
 @Service
@@ -275,6 +278,30 @@ public class VehicleServiceImpl implements VehicleService {
         response.setRemainingMonths(Math.max(0, remainingMonths));
 
         return response;
+    }
+
+    @Override
+    @Transactional
+    public EligibleWarrantiesDto getEligibleWarrantiesById(Long id){
+
+        VehicleDetails vehicleDetails = vehicleDao.getVehicleDetailsById(id);
+
+        if (vehicleDetails == null)
+            throw new IllegalArgumentException("no vehicle with this id!! cant get basic warranty details!");
+
+        EligibleWarrantiesDto eligibleWarrantiesDto = new EligibleWarrantiesDto();
+
+        eligibleWarrantiesDto.getWarrantyPlanDtos().addAll(
+                warrantyConfigurationService.getAllExtendedWarrantyPlans());
+
+        List<WarrantyTypeDto> warrantyTypeDtos =  warrantyConfigurationService.getAllWarrantyTypes();
+
+        if(vehicleDetails.getVehicleType().getId() == 2)
+            eligibleWarrantiesDto.getWarrantyTypeDtos().add(warrantyTypeDtos.getFirst());
+        else
+            eligibleWarrantiesDto.getWarrantyTypeDtos().addAll(warrantyTypeDtos);
+
+        return  eligibleWarrantiesDto;
     }
 
 }

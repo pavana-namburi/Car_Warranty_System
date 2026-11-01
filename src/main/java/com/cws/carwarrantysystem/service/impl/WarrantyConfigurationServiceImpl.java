@@ -20,6 +20,7 @@ public class WarrantyConfigurationServiceImpl implements WarrantyConfigurationSe
     @Autowired
     private WarrantyConfigurationDao warrantyConfigurationDao;
 
+    @Override
     public List<VehicleTypeDto> getAllVehicleTypes(){
 
         List<VehicleType> vehicleTypes = warrantyConfigurationDao.getAllActiveVehicleTypes();
@@ -42,6 +43,7 @@ public class WarrantyConfigurationServiceImpl implements WarrantyConfigurationSe
         return vehicleTypeDto;
     }
 
+    @Override
     public List<WarrantyTypeDto> getAllWarrantyTypes(){
 
         List<WarrantyType> warrantyTypes = warrantyConfigurationDao.getAllActiveWarrantyTypes();
@@ -66,6 +68,7 @@ public class WarrantyConfigurationServiceImpl implements WarrantyConfigurationSe
         return warrantyTypeDto;
     }
 
+    @Override
     public List<ExtendedWarrantyPlanDto> getAllExtendedWarrantyPlans(){
 
         List<ExtendedWarrantyPlan> extendedWarrantyPlans = warrantyConfigurationDao.getAllActiveExtendedWarrantyPlans();
@@ -91,6 +94,17 @@ public class WarrantyConfigurationServiceImpl implements WarrantyConfigurationSe
         extendedWarrantyPlanDto.setBasePrice(extendedWarrantyPlan.getBasePrice());
 
         return extendedWarrantyPlanDto;
+    }
+
+    @Override
+    public ExtendedWarrantyPlanDto getExtendedWarrantyPlanById(Integer warrantyId){
+
+        ExtendedWarrantyPlan extendedWarrantyPlan = warrantyConfigurationDao.getExtendedWarrantyPlanById(warrantyId);
+
+        if(extendedWarrantyPlan == null)
+            return null;
+
+        return toExtendedWarrantyPlanDto(extendedWarrantyPlan);
     }
 
 }

@@ -16,4 +16,6 @@ public interface WarrantyConfigurationService {
     List<ExtendedWarrantyPlanDto> getAllExtendedWarrantyPlans();
 
     VehicleTypeDto toVehicleTypeDto(VehicleType vehicleType);
+
+    ExtendedWarrantyPlanDto getExtendedWarrantyPlanById(Integer warrantyId);
 }

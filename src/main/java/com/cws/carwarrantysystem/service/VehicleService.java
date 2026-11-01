@@ -1,5 +1,6 @@
 package com.cws.carwarrantysystem.service;
 
+import com.cws.carwarrantysystem.dto.EligibleWarrantiesDto;
 import com.cws.carwarrantysystem.dto.VehicleBasicWarrantyDto;
 import com.cws.carwarrantysystem.dto.request.VehicleDetailsRequest;
 import com.cws.carwarrantysystem.dto.response.BasicWarrantyStatusResponse;
@@ -16,4 +17,6 @@ public interface VehicleService {
     VehicleBasicWarrantyDto getVehicleBasicWarranty(Long id);
 
     BasicWarrantyStatusResponse getBasicWarrantyStatus(Long id);
+
+    EligibleWarrantiesDto getEligibleWarrantiesById(Long id);
 }

@@ -18,4 +18,6 @@ public interface WarrantyConfigurationDao {
     VehicleType findVehicleTypeById(Integer id);
 
     BasicWarranty getBasicWarrantyById(Integer id);
+
+    ExtendedWarrantyPlan getExtendedWarrantyPlanById(Integer warrantyId);
 }

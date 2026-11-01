@@ -54,4 +54,10 @@ public class WarrantyConfigurationDaoImpl implements WarrantyConfigurationDao {
     public BasicWarranty getBasicWarrantyById(Integer id){
         return entityManager.find(BasicWarranty.class ,id);
     }
+
+    @Override
+    public ExtendedWarrantyPlan getExtendedWarrantyPlanById(Integer warrantyId){
+
+        return entityManager.find(ExtendedWarrantyPlan.class,warrantyId);
+    }
 }
