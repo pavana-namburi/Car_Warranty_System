@@ -112,13 +112,27 @@ public class VehicleServiceImpl implements VehicleService {
         BasicWarranty basicWarranty = warrantyConfigurationDao.getBasicWarrantyById(1);
 
         vehicleBasicWarranty.setBasicWarranty(basicWarranty);
-        vehicleBasicWarranty.setStatus("Active");
         vehicleBasicWarranty.setStartDate(vehicleDetails.getPurchaseDate());
         vehicleBasicWarranty.setExpiryKm(basicWarranty.getWarrantyKm());
         vehicleBasicWarranty.setExpiryDate(
                 vehicleDetails.getPurchaseDate()
                         .plusMonths(basicWarranty.getWarrantyMonths())
         );
+
+        if(vehicleDetails.getCurrentKm() >= vehicleBasicWarranty.getExpiryKm() )
+        {
+            vehicleBasicWarranty.setStatus("Expired");
+            vehicleBasicWarranty.setActualExpiryDate(LocalDate.now());
+            vehicleBasicWarranty.setExpiryReason("Km's completed!");
+        }
+        else if(LocalDate.now().isAfter(vehicleBasicWarranty.getExpiryDate())){
+            vehicleBasicWarranty.setStatus("Expired");
+            vehicleBasicWarranty.setActualExpiryDate(LocalDate.now());
+            vehicleBasicWarranty.setExpiryReason("Expiry months completed!");
+        }
+        else
+            vehicleBasicWarranty.setStatus("Active");
+
         vehicleBasicWarranty.setVehicleDetails(vehicleDetails);
 
         return vehicleBasicWarranty;
@@ -187,7 +201,7 @@ public class VehicleServiceImpl implements VehicleService {
         if (vehicleDetails == null)
             throw new RuntimeException("Vehicle details with this id not found!!");
 
-        if (reading <= vehicleDetails.getCurrentKm())
+        if (reading < vehicleDetails.getCurrentKm())
             throw new IllegalArgumentException("new reading cannot be less than or equal to old reading!!");
 
         vehicleDetails.setCurrentKm(reading);
