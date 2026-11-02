@@ -99,4 +99,5 @@ public class VehicleController {
 
         return new ResponseEntity<>(warrantiesDto,HttpStatus.OK);
     }
+
 }

@@ -15,4 +15,6 @@ public class WarrantyTypeDto {
     private String name;
     private Double priceMultiplier;
     private String coverageDescription;
+    private Boolean isActive;
+
 }

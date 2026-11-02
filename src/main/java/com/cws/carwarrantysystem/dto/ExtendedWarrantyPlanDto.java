@@ -20,5 +20,5 @@ public class ExtendedWarrantyPlanDto {
     private Double basePrice;
     private LocalDate effectiveFrom;
     private LocalDate effectiveTo;
-
+    private Boolean isActive;
 }

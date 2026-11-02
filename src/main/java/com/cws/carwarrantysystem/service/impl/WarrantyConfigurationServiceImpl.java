@@ -64,6 +64,7 @@ public class WarrantyConfigurationServiceImpl implements WarrantyConfigurationSe
         warrantyTypeDto.setName(warrantyType.getName());
         warrantyTypeDto.setPriceMultiplier(warrantyType.getPriceMultiplier());
         warrantyTypeDto.setCoverageDescription(warrantyType.getCoverageDescription());
+        warrantyTypeDto.setIsActive(warrantyType.getIsActive());
 
         return warrantyTypeDto;
     }
@@ -92,6 +93,7 @@ public class WarrantyConfigurationServiceImpl implements WarrantyConfigurationSe
         extendedWarrantyPlanDto.setWarrantyMonths(extendedWarrantyPlan.getWarrantyMonths());
         extendedWarrantyPlanDto.setWarrantyKm(extendedWarrantyPlan.getWarrantyKm());
         extendedWarrantyPlanDto.setBasePrice(extendedWarrantyPlan.getBasePrice());
+        extendedWarrantyPlanDto.setIsActive(extendedWarrantyPlan.getIsActive());
 
         return extendedWarrantyPlanDto;
     }
@@ -105,6 +107,20 @@ public class WarrantyConfigurationServiceImpl implements WarrantyConfigurationSe
             return null;
 
         return toExtendedWarrantyPlanDto(extendedWarrantyPlan);
+    }
+
+    @Override
+    public WarrantyTypeDto getWarrantyTypeById(Integer id){
+
+        if(id == null || id<=0 )
+            return null;
+
+        WarrantyType warrantyType = warrantyConfigurationDao.getWarrantyTypeById(id);
+
+        if(warrantyType == null)
+            throw new RuntimeException("No warranty type exists with this id!!");
+
+        return toWarrantyTypeDto(warrantyType);
     }
 
 }

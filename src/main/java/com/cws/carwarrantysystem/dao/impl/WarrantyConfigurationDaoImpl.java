@@ -9,6 +9,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -59,5 +60,11 @@ public class WarrantyConfigurationDaoImpl implements WarrantyConfigurationDao {
     public ExtendedWarrantyPlan getExtendedWarrantyPlanById(Integer warrantyId){
 
         return entityManager.find(ExtendedWarrantyPlan.class,warrantyId);
+    }
+
+    @Override
+    @Transactional
+    public WarrantyType getWarrantyTypeById(Integer id){
+        return entityManager.find(WarrantyType.class , id);
     }
 }
