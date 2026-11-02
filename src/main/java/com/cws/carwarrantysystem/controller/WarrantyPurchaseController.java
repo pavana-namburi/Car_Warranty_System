@@ -2,9 +2,10 @@ package com.cws.carwarrantysystem.controller;
 
 import com.cws.carwarrantysystem.dto.request.WarrantyEligibilityRequest;
 import com.cws.carwarrantysystem.dto.request.WarrantyPricingRequest;
+import com.cws.carwarrantysystem.dto.request.WarrantyPurchaseRequest;
 import com.cws.carwarrantysystem.dto.response.WarrantyEligibilityResponse;
 import com.cws.carwarrantysystem.dto.response.WarrantyPricingResponse;
-import com.cws.carwarrantysystem.service.PricingService;
+import com.cws.carwarrantysystem.dto.response.WarrantyPurchaseResponse;
 import com.cws.carwarrantysystem.service.WarrantyPurchaseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -20,9 +21,6 @@ public class WarrantyPurchaseController {
 
     @Autowired
     private WarrantyPurchaseService warrantyPurchaseService;
-
-    @Autowired
-    private PricingService pricingService;
 
     @PostMapping("/eligibility/check")
     public ResponseEntity<Object> checkWarrantyEligibility(@RequestBody WarrantyEligibilityRequest request){
@@ -58,8 +56,26 @@ public class WarrantyPurchaseController {
             return new ResponseEntity<>("Id's cannot be null or less than 0 ", HttpStatus.BAD_REQUEST);
         }
 
-        WarrantyPricingResponse response = pricingService.getWarrantyPricing(request);
+        WarrantyPricingResponse response = warrantyPurchaseService.getWarrantyPricing(request);
 
         return new ResponseEntity<>(response,HttpStatus.OK);
+    }
+
+    @PostMapping("/purchasewarranty")
+    public ResponseEntity<Object> purchaseWarranty(@RequestBody WarrantyPurchaseRequest request){
+
+        if (request.getVehicleId() == null || request.getVehicleId() < 0 ||
+                request.getPlanId() == null || request.getPlanId() < 0 ||
+                request.getWarrantyTypeId() == null || request.getWarrantyTypeId() < 0 ||
+                request.getCurrentKm() == null || request.getCurrentKm() < 0 ||
+                request.getCustomerConsent() == null) {
+
+            return new ResponseEntity<>(
+                    "All numerical fields must be valid and consent is required!" , HttpStatus.BAD_REQUEST);
+        }
+
+        WarrantyPurchaseResponse response = warrantyPurchaseService.purchaseWarranty(request);
+
+        return new ResponseEntity<>(response,HttpStatus.CREATED);
     }
 }

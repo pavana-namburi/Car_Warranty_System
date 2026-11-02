@@ -22,5 +22,5 @@ public class WarrantyPricingResponse {
     private Double finalPrice;
     private Double taxAmount;
     private Double totalAmount;
-
+    private Double coveragePrice;
 }

@@ -52,7 +52,7 @@ public class WarrantyPurchase {
     @Column(name = "status")
     private String status = "ACTIVE";
 
-    @OneToOne(mappedBy = "warrantyPurchase")
+    @OneToOne(mappedBy = "warrantyPurchase",cascade = CascadeType.ALL)
     private WarrantyPurchasePricing warrantyPurchasePricing;
 
     @OneToOne(mappedBy = "warrantyPurchase")

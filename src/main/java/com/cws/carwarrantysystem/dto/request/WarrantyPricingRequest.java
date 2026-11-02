@@ -4,8 +4,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -15,5 +13,5 @@ public class WarrantyPricingRequest {
     private Integer planId;
     private Integer warrantyTypeId;
     private Integer currentKm;
-    private LocalDate calculationDate;
+
 }

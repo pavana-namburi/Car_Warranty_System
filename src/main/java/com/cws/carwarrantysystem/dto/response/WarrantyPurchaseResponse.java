@@ -1,10 +1,5 @@
 package com.cws.carwarrantysystem.dto.response;
 
-import com.cws.carwarrantysystem.dto.ExtendedWarrantyPlanDto;
-import com.cws.carwarrantysystem.dto.VehicleTypeDto;
-import com.cws.carwarrantysystem.dto.WarrantyTypeDto;
-import com.cws.carwarrantysystem.entity.WarrantyCertificate;
-import com.cws.carwarrantysystem.entity.WarrantyPurchasePricing;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,18 +12,16 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class WarrantyPurchaseResponse {
 
-    private Integer purchaseId;
+    private Long purchaseId;
     private Long vehicleId;
-    private VehicleTypeDto vehicleTypeDto;
-    private ExtendedWarrantyPlanDto extendedWarrantyPlanDto;
-    private WarrantyTypeDto warrantyTypeDto;
+    private String vehicleTypeName;
+    private Integer extendedWarrantyPlanId;
+    private Integer warrantyTypeId;
     private LocalDate purchaseDate;
-    private Integer purchaseKm;
     private LocalDate warrantyStartDate;
     private LocalDate warrantyEndDate;
     private LocalDateTime createdAt;
     private String status;
-    private WarrantyPurchasePricing warrantyPurchasePricing;
-    private WarrantyCertificate warrantyCertificate;
+    private WarrantyPurchasePricingResponse warrantyPurchasePricing;
 
 }

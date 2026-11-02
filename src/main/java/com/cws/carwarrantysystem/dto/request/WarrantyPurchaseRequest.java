@@ -12,7 +12,7 @@ public class WarrantyPurchaseRequest {
     private Long vehicleId;
     private Integer planId;
     private Integer warrantyTypeId;
-    private Integer purchaseKm;
+    private Integer currentKm;
     private Boolean customerConsent;
 
 }

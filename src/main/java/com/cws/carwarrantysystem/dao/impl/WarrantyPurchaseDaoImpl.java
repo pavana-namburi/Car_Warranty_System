@@ -3,6 +3,8 @@ package com.cws.carwarrantysystem.dao.impl;
 import com.cws.carwarrantysystem.dao.WarrantyPurchaseDao;
 import com.cws.carwarrantysystem.entity.SurchargeRule;
 import com.cws.carwarrantysystem.entity.WarrantyPlanEligibility;
+import com.cws.carwarrantysystem.entity.WarrantyPurchase;
+import com.cws.carwarrantysystem.entity.WarrantyPurchasePricing;
 import com.cws.carwarrantysystem.enums.RuleType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -18,7 +20,6 @@ public class WarrantyPurchaseDaoImpl implements WarrantyPurchaseDao {
 
     @PersistenceContext
     private EntityManager entityManager;
-
 
 
     @Override
@@ -93,4 +94,24 @@ public class WarrantyPurchaseDaoImpl implements WarrantyPurchaseDao {
         return result.isEmpty() ? null : result.get(0);
     }
 
+
+    @Override
+    @Transactional
+    public WarrantyPurchase saveWarrantyPurchase(WarrantyPurchase warrantyPurchase){
+        entityManager.persist(warrantyPurchase);
+        return warrantyPurchase;
+    }
+
+    @Override
+    @Transactional
+    public SurchargeRule getSurchargeRuleById(Integer id){
+        return entityManager.find(SurchargeRule.class,id);
+    }
+
+    @Override
+    @Transactional
+    public WarrantyPurchasePricing saveWarrantyPurchasePricing(WarrantyPurchasePricing pricing){
+        entityManager.persist(pricing);
+        return pricing;
+    }
 }

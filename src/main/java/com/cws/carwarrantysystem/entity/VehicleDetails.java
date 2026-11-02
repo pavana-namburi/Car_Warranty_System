@@ -8,6 +8,7 @@ import lombok.ToString;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Table(name="vehicle_details")
@@ -53,5 +54,5 @@ public class VehicleDetails {
     private VehicleBasicWarranty vehicleBasicWarranty;
 
     @OneToMany(mappedBy = "vehicleDetails",cascade = CascadeType.ALL)
-    private List<WarrantyPurchase> warrantyPurchases;
+    private List<WarrantyPurchase> warrantyPurchases = new ArrayList<>();
 }

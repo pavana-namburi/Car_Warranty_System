@@ -23,4 +23,5 @@ public class WarrantyEligibilityResponse {
     private ExtendedWarrantyPlanDto extendedWarrantyPlanDto;
     private WarrantyTypeDto warrantyTypeDto;
     private String message;
+    private Integer surchargeId;
 }
