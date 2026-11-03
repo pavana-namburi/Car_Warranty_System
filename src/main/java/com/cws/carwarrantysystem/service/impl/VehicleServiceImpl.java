@@ -3,15 +3,13 @@ package com.cws.carwarrantysystem.service.impl;
 import com.cws.carwarrantysystem.dao.VehicleDao;
 import com.cws.carwarrantysystem.dao.WarrantyConfigurationDao;
 import com.cws.carwarrantysystem.dto.EligibleWarrantiesDto;
+import com.cws.carwarrantysystem.dto.ExtendedWarrantyPlanDto;
 import com.cws.carwarrantysystem.dto.VehicleBasicWarrantyDto;
 import com.cws.carwarrantysystem.dto.WarrantyTypeDto;
 import com.cws.carwarrantysystem.dto.request.VehicleDetailsRequest;
 import com.cws.carwarrantysystem.dto.response.BasicWarrantyStatusResponse;
 import com.cws.carwarrantysystem.dto.response.VehicleDetailsResponse;
-import com.cws.carwarrantysystem.entity.BasicWarranty;
-import com.cws.carwarrantysystem.entity.VehicleBasicWarranty;
-import com.cws.carwarrantysystem.entity.VehicleDetails;
-import com.cws.carwarrantysystem.entity.VehicleType;
+import com.cws.carwarrantysystem.entity.*;
 import com.cws.carwarrantysystem.service.VehicleService;
 import com.cws.carwarrantysystem.service.WarrantyConfigurationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -296,26 +295,51 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
-    public EligibleWarrantiesDto getEligibleWarrantiesById(Long id){
+    public EligibleWarrantiesDto getEligibleWarrantiesById(Long vehicleId) {
 
-        VehicleDetails vehicleDetails = vehicleDao.getVehicleDetailsById(id);
+        VehicleDetails vehicleDetails = vehicleDao.getVehicleDetailsById(vehicleId);
 
         if (vehicleDetails == null)
             throw new IllegalArgumentException("no vehicle with this id!! cant get basic warranty details!");
 
         EligibleWarrantiesDto eligibleWarrantiesDto = new EligibleWarrantiesDto();
 
-        eligibleWarrantiesDto.getWarrantyPlanDtos().addAll(
-                warrantyConfigurationService.getAllExtendedWarrantyPlans());
-
         List<WarrantyTypeDto> warrantyTypeDtos =  warrantyConfigurationService.getAllWarrantyTypes();
 
-        if(vehicleDetails.getVehicleType().getId() == 2)
-            eligibleWarrantiesDto.getWarrantyTypeDtos().add(warrantyTypeDtos.getFirst());
+        List<ExtendedWarrantyPlanDto> warrantyPlanDtos = warrantyConfigurationService.getAllExtendedWarrantyPlans();
+
+        List<WarrantyPurchase> warrantyPurchases = vehicleDetails.getWarrantyPurchases();
+
+        if(warrantyPurchases.isEmpty())
+            eligibleWarrantiesDto.setWarrantyPlanDtos(warrantyPlanDtos);
         else
-            eligibleWarrantiesDto.getWarrantyTypeDtos().addAll(warrantyTypeDtos);
+        {
+            int size = warrantyPurchases.size();
+            Long planId = warrantyPurchases.get(size-1).getId();
 
-        return  eligibleWarrantiesDto;
+            List<ExtendedWarrantyPlanDto> extendedWarrantyPlans = new ArrayList<>();
+
+            for(ExtendedWarrantyPlanDto extendedWarrantyPlanDto: warrantyPlanDtos)
+            {
+                if(extendedWarrantyPlanDto.getId()>planId)
+                    extendedWarrantyPlans.add(extendedWarrantyPlanDto);
+            }
+
+            if(extendedWarrantyPlans.isEmpty())
+                throw new RuntimeException("There are no eligible plans because you have used the max plan.");
+
+            eligibleWarrantiesDto.setWarrantyPlanDtos(extendedWarrantyPlans);
+        }
+        if (vehicleDetails.getVehicleType().getId() == 1)
+            eligibleWarrantiesDto.setWarrantyTypeDtos(warrantyTypeDtos);
+        else
+        {
+            for (WarrantyTypeDto warrantyTypeDto : warrantyTypeDtos) {
+                if (warrantyTypeDto.getId() == 1)
+                    eligibleWarrantiesDto.getWarrantyTypeDtos().add(warrantyTypeDto);
+            }
+        }
+
+        return eligibleWarrantiesDto;
     }
-
 }
