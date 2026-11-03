@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.UUID;
 
 @Service
 public class WarrantyPurchaseServiceImpl implements WarrantyPurchaseService {
@@ -244,6 +245,13 @@ public class WarrantyPurchaseServiceImpl implements WarrantyPurchaseService {
                 warrantyPurchase.getWarrantyStartDate().plusMonths(
                         eligibilityResponse.getExtendedWarrantyPlanDto().getWarrantyMonths()));
 
+        WarrantyCertificate warrantyCertificate = new WarrantyCertificate();
+
+        warrantyCertificate.setWarrantyPurchase(warrantyPurchase);
+        warrantyCertificate.setCertificateNumber(UUID.randomUUID().toString().replace("-", "").substring(0, 5));
+        warrantyCertificate.setIssueDate(LocalDate.now());
+
+        warrantyPurchase.setWarrantyCertificate(warrantyCertificate);
 
         WarrantyPurchase savedPurchase = warrantyPurchaseDao.saveWarrantyPurchase(warrantyPurchase);
 
@@ -297,7 +305,23 @@ public class WarrantyPurchaseServiceImpl implements WarrantyPurchaseService {
         WarrantyPurchasePricingResponse pricingResponse = toWarrantyPurchasePricingResponse(pricing);
         response.setWarrantyPurchasePricing(pricingResponse);
 
+        WarrantyCertificateResponse certificateResponse = getCertificateResponse(purchase);
+
+        response.setCertificateResponse(certificateResponse);
+
         return response;
+    }
+
+    private WarrantyCertificateResponse getCertificateResponse(WarrantyPurchase purchase) {
+
+        WarrantyCertificateResponse certificateResponse = new WarrantyCertificateResponse();
+        certificateResponse.setId(purchase.getWarrantyCertificate().getId());
+        certificateResponse.setCertificateNumber(purchase.getWarrantyCertificate().getCertificateNumber());
+        certificateResponse.setIssueDate(purchase.getWarrantyCertificate().getIssueDate());
+        certificateResponse.setDocumentPath(purchase.getWarrantyCertificate().getDocumentPath());
+        certificateResponse.setStatus(purchase.getWarrantyCertificate().getStatus());
+
+        return certificateResponse;
     }
 
     private WarrantyPurchasePricingResponse toWarrantyPurchasePricingResponse(

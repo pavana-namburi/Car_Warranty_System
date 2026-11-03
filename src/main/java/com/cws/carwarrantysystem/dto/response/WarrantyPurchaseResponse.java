@@ -23,5 +23,5 @@ public class WarrantyPurchaseResponse {
     private LocalDateTime createdAt;
     private String status;
     private WarrantyPurchasePricingResponse warrantyPurchasePricing;
-
+    private WarrantyCertificateResponse certificateResponse;
 }

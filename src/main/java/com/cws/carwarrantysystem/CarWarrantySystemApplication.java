@@ -9,5 +9,4 @@ public class CarWarrantySystemApplication {
     public static void main(String[] args) {
         SpringApplication.run(CarWarrantySystemApplication.class, args);
     }
-
 }

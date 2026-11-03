@@ -55,6 +55,6 @@ public class WarrantyPurchase {
     @OneToOne(mappedBy = "warrantyPurchase",cascade = CascadeType.ALL)
     private WarrantyPurchasePricing warrantyPurchasePricing;
 
-    @OneToOne(mappedBy = "warrantyPurchase")
+    @OneToOne(mappedBy = "warrantyPurchase" , cascade = CascadeType.ALL)
     private WarrantyCertificate warrantyCertificate;
 }
