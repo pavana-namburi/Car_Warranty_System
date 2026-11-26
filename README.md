@@ -29,7 +29,8 @@ A robust, enterprise-grade RESTful backend application built with **Spring Boot 
   - [Build and Execution](#build-and-execution)
 - [10. Testing](#10-testing)
 - [11. Future Enhancements](#11-future-enhancements)
-- [12. Author](#12-author)
+- [12. Note](#12-note)
+- [13. Author](#13-author)
 
 ---
 
@@ -1306,8 +1307,11 @@ The following roadmap items represent potential architectural and functional enh
 - [ ] **Interactive API Documentation**: Integrate `springdoc-openapi-starter-webmvc-ui` to auto-generate interactive Swagger UI documentation at `/swagger-ui.html`.
 
 ---
+## 12. Note
+ ``Kindly read the business requirements document for understanding the business requirements.this project is built from referencing the BRD document``
 
-## 12. Author
+---
+## 13. Author
 
 - **Developer**: [Pavana Namburi / GitHub Profile](https://github.com/pavana-namburi)
 - **Project Repository**: [car-warranty-system](https://github.com/your-username/car-warranty-system)
